@@ -46,20 +46,21 @@ export async function POST(request: NextRequest) {
 
       // Process file based on type
       if (file.type === "application/pdf") {
-        chunks = await vectorStore.indexPDF(tempPath);
+        chunks = await vectorStore.indexPDF(tempPath, file.name);
       } else if (file.type === "text/csv") {
         const loader = new CSVLoader(tempPath);
         const docs = await loader.load();
         for (const doc of docs) {
           chunks += await vectorStore.indexText(
             doc.pageContent,
-            `${file.name}:${doc.metadata.line}`
+            `${file.name}:${doc.metadata.line}`,
+            file.name
           );
         }
       } else if (file.type === "text/plain") {
         const loader = new TextLoader(tempPath);
         const docs = await loader.load();
-        chunks = await vectorStore.indexText(docs[0].pageContent, file.name);
+        chunks = await vectorStore.indexText(docs[0].pageContent, file.name, file.name);
       }
 
       // Clean up temp file

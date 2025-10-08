@@ -17,7 +17,8 @@ export async function POST(request: NextRequest) {
     }
 
     const vectorStore = new VectorStoreManager(apiKey);
-    const chunks = await vectorStore.indexText(text, "manual-input");
+    const documentId = `text-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const chunks = await vectorStore.indexText(text, "manual-input", documentId);
 
     return NextResponse.json({
       success: true,

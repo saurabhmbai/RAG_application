@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     const vectorStore = new VectorStoreManager(apiKey);
-    const chunks = await vectorStore.indexWebsite(docs[0].pageContent, url);
+    const chunks = await vectorStore.indexWebsite(docs[0].pageContent, url, url);
 
     return NextResponse.json({
       success: true,

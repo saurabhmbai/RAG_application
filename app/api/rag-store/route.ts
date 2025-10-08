@@ -27,15 +27,16 @@ export async function GET(request: NextRequest) {
 
       const sources =
         searchResult.points?.map((point: any) => ({
-          type: point.payload?.type || "unknown",
-          name: point.payload?.source || "Unknown source",
+          type: point.payload?.metadata?.type || point.payload?.type || "unknown",
+          name: point.payload?.metadata?.source || point.payload?.source || "Unknown source",
           chunks: 1, // Each point is one chunk
           timestamp: new Date().toISOString(),
+          id: point.payload?.metadata?.documentId || point.payload?.documentId || point.payload?.metadata?.source || point.payload?.source || "unknown",
         })) || [];
 
-      // Group sources by name and count chunks
+      // Group sources by document ID and count chunks
       const groupedSources = sources.reduce((acc: any[], source: any) => {
-        const existing = acc.find((s) => s.name === source.name);
+        const existing = acc.find((s) => s.id === source.id);
         if (existing) {
           existing.chunks += 1;
         } else {

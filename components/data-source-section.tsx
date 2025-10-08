@@ -91,8 +91,12 @@ export function DataSourceSection({
           name: "Text Input",
           chunks: result.chunks,
           timestamp: new Date().toISOString(),
+          id: `text-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         });
         localStorage.setItem("rag-store-data", JSON.stringify(ragData));
+        
+        // Trigger update event for RAG store component
+        window.dispatchEvent(new Event('rag-store-updated'));
       } else {
         const error = await response.json();
         throw new Error(error.error || "Failed to index text");
@@ -150,8 +154,12 @@ export function DataSourceSection({
           name: data.url,
           chunks: result.chunks,
           timestamp: new Date().toISOString(),
+          id: data.url, // Use URL as unique ID for websites
         });
         localStorage.setItem("rag-store-data", JSON.stringify(ragData));
+        
+        // Trigger update event for RAG store component
+        window.dispatchEvent(new Event('rag-store-updated'));
       } else {
         const error = await response.json();
         throw new Error(error.error || "Failed to index website");
@@ -250,8 +258,12 @@ export function DataSourceSection({
           name: file.name,
           chunks: data.chunks,
           timestamp: new Date().toISOString(),
+          id: file.name, // Use filename as unique ID for files
         });
         localStorage.setItem("rag-store-data", JSON.stringify(ragData));
+        
+        // Trigger update event for RAG store component
+        window.dispatchEvent(new Event('rag-store-updated'));
       } else {
         const error = await response.json();
         throw new Error(error.error || "Failed to index file");

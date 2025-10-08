@@ -1,0 +1,3 @@
+This is a sample document for testing the RAG application.
+It contains some test content that will be indexed and made searchable.
+The document should appear in the sidebar after upload.

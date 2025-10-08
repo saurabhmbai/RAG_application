@@ -30,7 +30,7 @@ export class VectorStoreManager {
     return this.vectorStore;
   }
 
-  async indexPDF(filePath: string): Promise<number> {
+  async indexPDF(filePath: string, documentId?: string): Promise<number> {
     try {
       const loader = new PDFLoader(filePath);
       const docs = await loader.load();
@@ -40,7 +40,17 @@ export class VectorStoreManager {
         chunkSize: 1000,
         chunkOverlap: 200,
       });
-      const chunks = await splitter.splitDocuments(docs);
+      
+      // Add documentId to metadata for all chunks
+      const docsWithId = docs.map(doc => ({
+        ...doc,
+        metadata: {
+          ...doc.metadata,
+          documentId: documentId || doc.metadata.source || filePath
+        }
+      }));
+      
+      const chunks = await splitter.splitDocuments(docsWithId);
       console.log("Total chunks: ", chunks.length);
 
       await this.addDocuments(chunks);
@@ -51,7 +61,7 @@ export class VectorStoreManager {
     }
   }
 
-  async indexText(text: string, source = "manual-input"): Promise<number> {
+  async indexText(text: string, source = "manual-input", documentId?: string): Promise<number> {
     try {
       const splitter = new RecursiveCharacterTextSplitter({
         chunkSize: 1000,
@@ -60,7 +70,11 @@ export class VectorStoreManager {
 
       const doc = new Document({
         pageContent: text,
-        metadata: { source, type: "text" },
+        metadata: { 
+          source, 
+          type: "text",
+          documentId: documentId || source
+        },
       });
 
       const chunks = await splitter.splitDocuments([doc]);
@@ -74,7 +88,7 @@ export class VectorStoreManager {
     }
   }
 
-  async indexWebsite(content: string, url: string): Promise<number> {
+  async indexWebsite(content: string, url: string, documentId?: string): Promise<number> {
     try {
       const splitter = new RecursiveCharacterTextSplitter({
         chunkSize: 1000,
@@ -83,7 +97,11 @@ export class VectorStoreManager {
 
       const doc = new Document({
         pageContent: content,
-        metadata: { source: url, type: "website" },
+        metadata: { 
+          source: url, 
+          type: "website",
+          documentId: documentId || url
+        },
       });
 
       const chunks = await splitter.splitDocuments([doc]);
@@ -139,6 +157,33 @@ export class VectorStoreManager {
       }
     } catch (err) {
       console.log(`Delete collection error: ${err}`);
+      throw err;
+    }
+  }
+
+  async deleteDocumentById(documentId: string): Promise<void> {
+    try {
+      if (!this.vectorStore) {
+        await this.initializeVectorStore();
+      }
+
+      const qdrantClient = this.vectorStore?.client;
+      if (qdrantClient) {
+        // Delete points by filtering on metadata documentId
+        await qdrantClient.delete("rag-documents", {
+          filter: {
+            must: [
+              {
+                key: "metadata.documentId",
+                match: { value: documentId }
+              }
+            ]
+          }
+        });
+        console.log(`Document ${documentId} deleted successfully`);
+      }
+    } catch (err) {
+      console.log(`Delete document error: ${err}`);
       throw err;
     }
   }
