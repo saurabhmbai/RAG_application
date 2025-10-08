@@ -7,7 +7,7 @@ export async function DELETE(request: NextRequest) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "OpenAI API key is required" },
+        { error: "Gemini API key is required" },
         { status: 400 }
       );
     }

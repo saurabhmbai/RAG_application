@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
       request.headers.get("x-api-key") || (formData.get("apiKey") as string);
     if (!apiKey) {
       return NextResponse.json(
-        { error: "OpenAI API key required" },
+        { error: "Gemini API key required" },
         { status: 400 }
       );
     }
@@ -84,8 +84,8 @@ export async function POST(request: NextRequest) {
     let errorMessage = "Failed to index file";
     
     if (error instanceof Error) {
-      if (error.message.includes("OpenAI")) {
-        errorMessage = "Invalid OpenAI API key or OpenAI service error";
+      if (error.message.includes("Gemini") || error.message.includes("Google")) {
+        errorMessage = "Invalid Gemini API key or Google service error";
       } else if (error.message.includes("Qdrant") || error.message.includes("vector")) {
         errorMessage = "Vector database connection error. Please check if Qdrant is running.";
       } else if (error.message.includes("PDF") || error.message.includes("parse")) {

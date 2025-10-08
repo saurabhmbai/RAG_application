@@ -1,18 +1,18 @@
 import "dotenv/config";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { OpenAIEmbeddings } from "@langchain/openai";
+import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { QdrantVectorStore } from "@langchain/qdrant";
 import { Document } from "@langchain/core/documents";
 
 export class VectorStoreManager {
-  private embeddings: OpenAIEmbeddings;
+  private embeddings: GoogleGenerativeAIEmbeddings;
   private vectorStore: QdrantVectorStore | null = null;
 
   constructor(apiKey: string) {
-    this.embeddings = new OpenAIEmbeddings({
+    this.embeddings = new GoogleGenerativeAIEmbeddings({
       apiKey: apiKey,
-      model: "text-embedding-3-large",
+      modelName: "text-embedding-004",
     });
   }
 

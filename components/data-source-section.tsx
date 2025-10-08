@@ -58,7 +58,7 @@ export function DataSourceSection({
     if (!isApiKeyValid) {
       toast({
         title: "API Key Required",
-        description: "Please enter a valid OpenAI API key first.",
+        description: "Please enter a valid Gemini API key first.",
         variant: "destructive",
       });
       return;
@@ -117,7 +117,7 @@ export function DataSourceSection({
     if (!isApiKeyValid) {
       toast({
         title: "API Key Required",
-        description: "Please enter a valid OpenAI API key first.",
+        description: "Please enter a valid Gemini API key first.",
         variant: "destructive",
       });
       return;
@@ -181,7 +181,7 @@ export function DataSourceSection({
     if (!isApiKeyValid) {
       toast({
         title: "API Key Required",
-        description: "Please enter a valid OpenAI API key first.",
+        description: "Please enter a valid Gemini API key first.",
         variant: "destructive",
       });
       event.target.value = "";

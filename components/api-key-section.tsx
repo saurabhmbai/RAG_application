@@ -68,7 +68,7 @@ export function ApiKeySection({
   });
 
   const validateApiKey = (key: string) => {
-    return key.startsWith("sk-") && key.length > 20;
+    return key.startsWith("AIza") && key.length > 30;
   };
 
   const handleSaveApiKey = (data: ApiKeyFormData) => {
@@ -79,12 +79,12 @@ export function ApiKeySection({
       setIsEditing(false);
       toast({
         title: "API Key Saved",
-        description: "Your OpenAI API key has been saved locally.",
+        description: "Your Gemini API key has been saved locally.",
       });
     } else {
       toast({
         title: "Invalid API Key",
-        description: "Please enter a valid OpenAI API key starting with 'sk-'.",
+        description: "Please enter a valid Gemini API key starting with 'AIza'.",
         variant: "destructive",
       });
     }
@@ -181,10 +181,10 @@ export function ApiKeySection({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg md:text-xl">
             <Key className="h-5 w-5" />
-            OpenAI API Key
+            Gemini API Key
           </CardTitle>
           <CardDescription className="text-sm">
-            Enter your OpenAI API key to enable AI features. It will be stored
+            Enter your Gemini API key to enable AI features. It will be stored
             locally in your browser.
           </CardDescription>
         </CardHeader>
@@ -203,7 +203,7 @@ export function ApiKeySection({
                     <Input
                       id="api-key"
                       type="password"
-                      placeholder="sk-..."
+                      placeholder="AIzaSy..."
                       {...form.register("apiKey")}
                       className="text-sm"
                     />

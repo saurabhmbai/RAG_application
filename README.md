@@ -1,6 +1,6 @@
-# RAG Application - Chat with Your Documents
+# RAG Application - Chat with Your Documents (Gemini-Powered)
 
-A simple Retrieval Augmented Generation (RAG) application that lets you upload documents and chat with them using AI.
+A powerful Retrieval Augmented Generation (RAG) application that lets you upload documents and chat with them using Google's Gemini AI.
 
 ## What is RAG?
 
@@ -11,112 +11,236 @@ RAG (Retrieval Augmented Generation) combines document retrieval with AI generat
 - Upload PDF, CSV, and TXT files
 - Add text content directly
 - Scrape websites for content
-- Chat with your documents using AI
+- Chat with your documents using Gemini Flash 2.0
 - Local vector database storage (Qdrant)
-- Modern web interface
+- Modern web interface with real-time updates
+- Gemini embeddings for superior semantic search
 
-## Quick Start
+## 🚀 Complete Setup Guide
 
 ### Prerequisites
-- Node.js 18+
-- Docker (for vector database)
-- OpenAI API key
+- **Node.js 18+** (Check: `node --version`)
+- **Docker & Docker Compose** (Check: `docker --version`)
+- **Google Gemini API Key** (Get from: https://makersuite.google.com/app/apikey)
 
-### Installation
+### 📋 Step-by-Step Installation
 
-1. **Clone and install**
+#### 1. **Clone and Setup Project**
 ```bash
 git clone https://github.com/saurabhmb/RAG_application.git
-cd RAGApplication
+cd RAG_application_gemini
 npm install
 ```
 
-2. **Start the vector database**
+#### 2. **Fix Docker Permissions (Important!)**
 ```bash
+# Add your user to docker group to avoid permission errors
+sudo usermod -aG docker $USER
+
+# Apply group changes (logout/login or use newgrp)
+newgrp docker
+
+# Verify docker works without sudo
+docker --version
+```
+
+#### 3. **Start Vector Database**
+```bash
+# Option 1: If docker group setup worked
 docker-compose up -d
+
+# Option 2: If you get permission errors, use sudo
+sudo docker-compose up -d
+
+# Verify Qdrant is running
+curl http://localhost:6333/collections
+# Should return: {"result":{"collections":[]},"status":"ok",...}
 ```
 
-3. **Create environment file**
-Create `.env.local` in the root directory:
+#### 4. **Configure Environment Variables**
+Create `.env` file in project root:
 ```env
+# Gemini AI Configuration (REQUIRED)
+GOOGLE_API_KEY=AIzaSy...your_gemini_api_key_here
+
+# Qdrant Vector Database Configuration
 QDRANT_URL=http://localhost:6333
-OPENAI_API_KEY=your_openai_api_key_here
+QDRANT_API_KEY=
+
+# Development Settings
+NODE_ENV=development
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-4. **Run the application**
+#### 5. **Install Dependencies and Start**
 ```bash
+# Install all required packages
+npm install
+
+# Start the development server
 npm run dev
 ```
 
-5. **Open in browser**
-Visit `http://localhost:3000`
+#### 6. **Access Application**
+Open your browser and navigate to: **http://localhost:3000**
 
-## How to Use
+## 💡 How to Use
 
-1. **Enter your OpenAI API key** in the application interface
-2. **Add your content:**
-   - Upload files (PDF, CSV, TXT - max 10MB)
-   - Paste text directly
-   - Enter website URLs to scrape
-3. **Start chatting** with your documents
-4. Ask questions about your uploaded content
+### First Time Setup:
+1. **Enter your Gemini API key** in the application interface
+   - Key format: `AIzaSy...` (starts with "AIza")
+   - Get key from: https://makersuite.google.com/app/apikey
 
-## How It Works
+### Adding Content:
+2. **Upload your documents:**
+   - **Files**: PDF, CSV, TXT (max 10MB each)
+   - **Text**: Paste content directly
+   - **Websites**: Enter URLs to scrape content
 
-1. **Document Processing**: Your files are split into small chunks
-2. **Vector Creation**: Each chunk is converted into numerical vectors using OpenAI embeddings
-3. **Storage**: Vectors are stored in Qdrant database for fast retrieval
-4. **Query Processing**: When you ask a question, the system finds the most relevant chunks
-5. **AI Response**: GPT-4 uses the relevant chunks to generate accurate answers
+3. **Start chatting** with your indexed documents
+4. Ask specific questions about your uploaded content
 
-## Technology Stack
+## 🔧 How It Works
 
-- **Frontend**: Next.js, React, TypeScript
-- **Vector Database**: Qdrant
-- **AI**: OpenAI GPT-4 and embeddings
-- **Document Processing**: LangChain
+1. **Document Processing**: Files split into semantic chunks (1000 chars + 200 overlap)
+2. **Vector Creation**: Chunks converted to embeddings using **Gemini text-embedding-004**
+3. **Storage**: Vectors stored in Qdrant for lightning-fast retrieval
+4. **Query Processing**: Semantic search finds 3 most relevant chunks
+5. **AI Response**: **Gemini Flash 2.0** generates contextual answers using retrieved content
 
-## Troubleshooting
+## 🛠️ Technology Stack
 
-**Common Issues:**
+- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
+- **Vector Database**: Qdrant (Docker)
+- **AI Models**: 
+  - Chat: Google Gemini Flash 2.0 (`gemini-2.0-flash-exp`)
+  - Embeddings: Google Gemini (`text-embedding-004`)
+- **Document Processing**: LangChain with Google AI integration
 
-- **"Failed to index file"**: Check your OpenAI API key and ensure Qdrant is running
-- **"No documents found"**: Make sure to upload documents before chatting
-- **Connection errors**: Verify Docker is running and Qdrant is accessible at `localhost:6333`
+## 🚨 Troubleshooting Guide
 
-**Check if Qdrant is running:**
+### **Docker Permission Errors**
 ```bash
-curl http://localhost:6333/collections
+# ERROR: permission denied while trying to connect to Docker daemon
+# SOLUTION 1: Use sudo (temporary fix)
+sudo docker-compose up -d
+
+# SOLUTION 2: Fix permissions permanently
+sudo usermod -aG docker $USER
+newgrp docker  # Apply changes immediately
+# OR logout and login again
 ```
 
-**Restart the application:**
+### **Common Issues & Solutions**
+
+| Issue | Solution |
+|-------|----------|
+| **"Gemini API key required"** | Enter valid Gemini key starting with `AIzaSy` |
+| **"Collection not found"** | Normal on first run - upload a document to create collection |
+| **"Failed to index file"** | Check Gemini API key and ensure Qdrant is running |
+| **"No documents found"** | Upload documents first before chatting |
+| **Connection errors** | Verify Docker containers are running |
+| **File upload not working** | Check API key format and browser console for errors |
+
+### **Diagnostic Commands**
 ```bash
+# Check if Qdrant is accessible
+curl http://localhost:6333/collections
+
+# Check Docker containers status
+docker ps
+# Should show: qdrant-rag container running
+
+# Check application logs
+npm run dev
+# Look for "Api key is used with unsecure connection" (this is normal)
+
+# Restart everything cleanly
 docker-compose down
 docker-compose up -d
 npm run dev
 ```
 
-## Environment Variables
+### **Environment Validation**
+```bash
+# Verify all prerequisites
+node --version    # Should be 18+
+docker --version  # Should work without sudo
+curl --version    # For testing endpoints
 
-Required variables for `.env.local`:
-
-```env
-# Qdrant Vector Database
-QDRANT_URL=http://localhost:6333          # Local Docker setup
-# QDRANT_API_KEY=your_key                 # Only needed for Qdrant Cloud
-
-# OpenAI API
-OPENAI_API_KEY=sk-your_openai_key_here    # Required for embeddings and chat
+# Check environment file
+cat .env
+# Should contain: GOOGLE_API_KEY=AIzaSy...
 ```
 
-## API Endpoints
+## 📝 Environment Variables
 
-- `POST /api/index-text` - Add text content
-- `POST /api/index-file` - Upload and process files  
-- `POST /api/index-website` - Scrape website content
-- `POST /api/chat` - Chat with your documents
-- `GET /api/rag-store` - Get document statistics
-- `DELETE /api/delete-index` - Clear all documents
+Create `.env` file in project root with these variables:
+
+```env
+# Gemini AI Configuration (REQUIRED)
+GOOGLE_API_KEY=AIzaSy...your_gemini_api_key_here
+
+# Qdrant Vector Database Configuration
+QDRANT_URL=http://localhost:6333          # Local Docker setup
+QDRANT_API_KEY=                           # Empty for local, required for Qdrant Cloud
+
+# Application Configuration
+NODE_ENV=development
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### **Getting Your Gemini API Key:**
+1. Visit: https://makersuite.google.com/app/apikey
+2. Sign in with Google account
+3. Click "Create API Key"
+4. Copy the key (starts with `AIzaSy`)
+5. Paste into your `.env` file
+
+### **Optional: Qdrant Cloud Setup**
+```env
+# For production or cloud deployment
+QDRANT_URL=https://your-cluster.qdrant.io
+QDRANT_API_KEY=your_qdrant_cloud_api_key
+```
+
+## 🔌 API Endpoints
+
+| Endpoint | Method | Description | Payload |
+|----------|--------|-------------|---------|
+| `/api/index-text` | POST | Add text content | `{text: string, apiKey: string}` |
+| `/api/index-file` | POST | Upload files (PDF/CSV/TXT) | `FormData{file, apiKey}` |
+| `/api/index-website` | POST | Scrape website content | `{url: string, apiKey: string}` |
+| `/api/chat` | POST | Chat with documents | `{query: string, apiKey: string}` |
+| `/api/rag-store` | GET | Get document statistics | - |
+| `/api/delete-index` | DELETE | Clear all documents | `{apiKey: string}` |
+
+## 🧪 Testing the Setup
+
+### **1. Create Test File**
+```bash
+echo "This is a test document for RAG. It contains information about machine learning and AI." > test.txt
+```
+
+### **2. Test API Key Validation**
+- Open http://localhost:3000
+- Enter your Gemini API key
+- Should see green checkmark: "API key is valid and ready to use"
+
+### **3. Test File Upload**
+- Click "File" tab
+- Upload `test.txt`
+- Should see progress bar and success message
+
+### **4. Test Chat**
+- Type: "What does this document say about AI?"
+- Should get response based on uploaded content
+
+### **5. Verify Collection Created**
+```bash
+curl http://localhost:6333/collections
+# Should now show "rag-documents" collection
+```
 
 ## Contributing
 

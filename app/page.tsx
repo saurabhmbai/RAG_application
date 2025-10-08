@@ -21,7 +21,7 @@ export default function RAGApp() {
     if (savedApiKey) {
       setApiKey(savedApiKey);
       setIsApiKeyValid(
-        savedApiKey.startsWith("sk-") && savedApiKey.length > 20
+        savedApiKey.startsWith("AIza") && savedApiKey.length > 30
       );
     }
   }, []);

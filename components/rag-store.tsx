@@ -62,7 +62,7 @@ export function RagStore() {
       if (!apiKey) {
         toast({
           title: "Error",
-          description: "OpenAI API key not found. Please configure it first.",
+          description: "Gemini API key not found. Please configure it first.",
           variant: "destructive",
         });
         return;

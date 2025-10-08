@@ -712,7 +712,7 @@ export function ChatInterface({
 
         {!isApiKeyValid && (
           <p className="text-xs text-muted-foreground text-center mt-2">
-            Please enter a valid OpenAI API key to start chatting
+            Please enter a valid Gemini API key to start chatting
           </p>
         )}
       </div>

@@ -1,21 +1,19 @@
 import "dotenv/config";
-import { OpenAI } from "openai";
-import { OpenAIEmbeddings } from "@langchain/openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { QdrantVectorStore } from "@langchain/qdrant";
 
 export class RAGQuerySystem {
-  private openai: OpenAI;
-  private embeddings: OpenAIEmbeddings;
+  private genAI: GoogleGenerativeAI;
+  private embeddings: GoogleGenerativeAIEmbeddings;
   private vectorStore: QdrantVectorStore | null = null;
 
   constructor(apiKey: string) {
-    this.openai = new OpenAI({
-      apiKey: apiKey,
-    });
+    this.genAI = new GoogleGenerativeAI(apiKey);
 
-    this.embeddings = new OpenAIEmbeddings({
+    this.embeddings = new GoogleGenerativeAIEmbeddings({
       apiKey: apiKey,
-      model: "text-embedding-3-large",
+      modelName: "text-embedding-004",
     });
   }
 
@@ -68,20 +66,19 @@ export class RAGQuerySystem {
         }))
       )}`;
 
-      const messagesHistory = [
-        { role: "system" as const, content: SYSTEM_PROMPT },
-        { role: "user" as const, content: userQuery },
-      ];
-
-      const response = await this.openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: messagesHistory,
-        temperature: 0.1,
+      const model = this.genAI.getGenerativeModel({ 
+        model: "gemini-2.0-flash-exp",
+        generationConfig: {
+          temperature: 0.1,
+        },
       });
 
-      return (
-        response.choices[0].message.content || "I couldn't generate a response."
-      );
+      const prompt = `${SYSTEM_PROMPT}\n\nUser Question: ${userQuery}`;
+      
+      const result = await model.generateContent(prompt);
+      const response = result.response;
+      
+      return response.text() || "I couldn't generate a response.";
     } catch (error) {
       console.log(`RAG query error: ${error}`);
       throw error;
@@ -90,7 +87,7 @@ export class RAGQuerySystem {
 }
 
 // Example usage
-const apiKey = process.env.OPENAI_API_KEY || "";
+const apiKey = process.env.GOOGLE_API_KEY || "";
 const ragQuerySystem = new RAGQuerySystem(apiKey);
 
 const main = async () => {

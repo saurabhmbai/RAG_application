@@ -15,7 +15,8 @@ export const apiKeyFormSchema = z.object({
   apiKey: z
     .string()
     .min(1, "API key is required")
-    .regex(/^sk-/, "API key must start with 'sk-'"),
+    .min(10, "API key must be at least 10 characters")
+    .regex(/^AIza/, "API key must start with 'AIza' (Google/Gemini format)"),
 });
 
 export const qdrantConfigSchema = z.object({

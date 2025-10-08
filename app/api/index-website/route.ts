@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "OpenAI API key required" },
+        { error: "Gemini API key required" },
         { status: 400 }
       );
     }
